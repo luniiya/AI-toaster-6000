@@ -99,13 +99,13 @@
 // ============================================================================ 1
 = Summary
 
-AI-TOASTER-6000 (code name TOASTER-400, for its 400 IQ) is a kit around a store-bought *windowed pop-up toaster*. Two cameras look through the toaster's glass windows at both faces of the bread, a Raspberry Pi 5 turns what they see into a lightness number #ls (the food-science standard for browning), predicts when the toast will hit your target, and cuts the power at the right moment through a smart plug. Cutting power releases the toaster's latch magnet, so *the toast pops*: the AI stops the toast exactly the way the toaster's own timer would, just at a smarter time. Two RGB OLED eyes on a visor in front of the toaster show what it is doing and how it feels about it.
+AI-TOASTER-6000 (code name TOASTER-400, for its 400 IQ) is a kit around a store-bought *windowed pop-up toaster*. Two cameras look through the toaster's glass windows at both faces of the bread, a Raspberry Pi 5 turns what they see into a lightness number #ls (the food-science standard for browning), predicts when the toast will hit your target, and cuts the power at the right moment through a smart plug. Cutting power releases the toaster's latch magnet, so *the toast pops*: the AI stops the toast exactly the way the toaster's own timer would, just at a smarter time. A wide AMOLED on a visor in front of the toaster shows two white, Cozmo-style eyes: what it is doing and how it feels about it.
 
 #grid(columns: (1fr, 1fr, 1fr, 1fr), gutter: 7pt,
   note[Sees][2 × Camera Module 3 Wide through the windows. LED on/off frame differencing removes the orange quartz glow.],
   note[Thinks][Kalman filter on #ls, predictive stop law, learns the carry-over and its own bias toast after toast.],
   note[Acts][Shelly Plug S Gen3. Every ON carries a #d.elec.deadman_s s `toggle_after` timer that runs *on the plug*.],
-  note[Feels][2 × 1.5" RGB OLED eyes on true black. The eye colour is the bread colour it measures.],
+  note[Feels][One 6.67" AMOLED: white Cozmo-style eyes on true black, plus a dim strip with #ls, time left and the bread colour it measures.],
 )
 
 == Key decisions (and why)
@@ -136,11 +136,11 @@ The controller in this report is the actual code in `toaster400/`, run *software
   [R3], [No modification of mains wiring by the builder], [0 mains joints], [design],
   [R4], [Behaves like a normal toaster: put bread in, push the lever], [no extra step], [T5],
   [R5], [Camera and electronics stay within their temperature ratings], [camera < 45 °C], [T3],
-  [R6], [Shows state, time left and an emotion; OLEDs must not burn in], [sleep after 2 min], [T14],
+  [R6], [Shows state, time left and an emotion; the AMOLED must not burn in], [interlace, motion, sleep after 2 min], [T14],
   [R7], [Works offline, no cloud; only your devices can talk to it], [single-IP rules], [T13],
   [R8], [Relay life of at least 5 years at 2 toasts a day], [≤ 2 switchings/toast], [design, §10.3],
   [R9], [Detects burning and flames and stops], [abort + pop < 1 s], [T11],
-  [R10], [Budget], [< 700 €], [§11],
+  [R10], [Budget], [< 850 € (was 700 € before the big face)], [§11],
 )
 
 // ============================================================================ 3
@@ -162,7 +162,7 @@ $ (d L^*)/(d t) = -k(T_s) (L^* - L^*_infinity), quad k(T) = k_150 exp(-E_a/R (1/
 
 #table(columns: (1fr, auto),
   [Per slice (30 g, assumed), heat crumb +70 K at 2.7 J/(g·K)], [#d.energy.E_sens_kJ kJ],
-  [Evaporate ~3 g of water (2257 J/g)], [#d.energy.E_evap_kJ kJ],
+  [Evaporate ≈3 g of water (2257 J/g)], [#d.energy.E_evap_kJ kJ],
   [Heat a 3 g crust layer to browning temperature], [#d.energy.E_crust_kJ kJ],
   [*Two slices, ideal*], [*#d.energy.E_two_kJ kJ = #d.energy.E_two_Wh Wh*],
   [Electrical energy of one simulated toast at 1450 W], [#d.energy.toast_Wh Wh],
@@ -197,10 +197,10 @@ So you would add a #d.h100.hp_W_comp_w W compressor to reach 150 °C, the very b
 
 #table(columns: (1fr, auto, auto),
   [], [H100 heat (direct)], [quartz element],
-  [Source temperature], [≤ #d.h100.t_shut_c °C], [~900 °C (glowing)],
+  [Source temperature], [≤ #d.h100.t_shut_c °C], [≈900 °C (glowing)],
   [Carnot factor vs 20 °C (how useful the heat is)], [#d.h100.carnot_gpu], [#d.h100.carnot_elem],
-  [Golden toast], [never (~#f(d.h100.t_gold_80c_h, n: 0) h, extrapolated)], [~2.5 min],
-  [Hardware cost], [~31 000 USD per card (#link("https://www.cloudzero.com/blog/h100-gpu-cost/")[CloudZero, Q4 2026])], [inside a ~220 € toaster],
+  [Golden toast], [never (~#f(d.h100.t_gold_80c_h, n: 0) h, extrapolated)], [≈2.5 min],
+  [Hardware cost], [≈31 000 USD per card (#link("https://www.cloudzero.com/blog/h100-gpu-cost/")[CloudZero, Q4 2026])], [inside a ≈220 € toaster],
   [Electricity, 5 min], [#d.h100.kwh_5min kWh = #f(d.h100.eur_5min, n: 3) €], [about the same],
 )
 
@@ -215,7 +215,7 @@ So you would add a #d.h100.hp_W_comp_w W compressor to reach 150 °C, the very b
   [Option], [Assessment], [Verdict],
   [Normal slot toaster], [Bread sits 1 cm from red-hot nichrome grids that block every line of sight. No camera can see the faces.], [✗],
   [Slot toaster + optical probe], [A fibre looking at one spot, inside the radiant beam, through a hole you drill. One spot, hard to calibrate, invasive.], [✗],
-  [Toaster oven (first draft)], [Perfect view through the door; but after power-off the cavity keeps browning (~20 s carry-over) and, as the client noted, it is an oven, not a toaster.], [✗],
+  [Toaster oven (first draft)], [Perfect view through the door; but after power-off the cavity keeps browning (≈20 s carry-over) and, as the client noted, it is an oven, not a toaster.], [✗],
   [*Windowed pop-up toaster*], [Uses tubular quartz elements instead of wire grids precisely so you can see in (#link("https://www.rtings.com/toaster/reviews/dash/clear-view-long-slot")[RTINGS]). Both faces visible through glass, the toast leaves the heat when it pops.], [*✓*],
 )
 
@@ -236,7 +236,7 @@ The plug's `Switch.Set` call accepts `toggle_after`: the device flips the output
 
 #table(columns: (1fr, 1.6fr, auto),
   [Option], [Assessment], [Verdict],
-  [*Pi 5, CPU only*], [Two #ls measurements per second are medians and colour-space maths on a few ROIs: well under 20 ms. Even a nano YOLO segmentation model runs at ~67 ms per image on the Pi 5 CPU with NCNN (#link("https://www.ultralytics.com/blog/raspberry-pi-object-detection")[Ultralytics]).], [*✓*],
+  [*Pi 5, CPU only*], [Two #ls measurements per second are medians and colour-space maths on a few ROIs: well under 20 ms. Even a nano YOLO segmentation model runs at ≈67 ms per image on the Pi 5 CPU with NCNN (#link("https://www.ultralytics.com/blog/raspberry-pi-object-detection")[Ultralytics]).], [*✓*],
   [Pi 5 + AI HAT+ 2], [40 TOPS Hailo-10H with 8 GB (#link("https://www.raspberrypi.com/products/ai-hat-plus-2/")[Raspberry Pi]); launched at 130 USD, now listed at 200 USD (#link("https://pip-assets.raspberrypi.com/categories/1319-raspberry-pi-ai-hat-2/documents/RP-009655-MM-6-raspberry-pi-ai-hat-plus-2-product-brief.pdf")[product brief]). Nothing in the loop needs it.], [optional],
   [GPU server on the LAN], [A vision-language model on your own GPU box could add "make it like yesterday". Fine as an advisor over the network, never in the stop decision.], [phase 2],
   [H100], [See §4.], [✗],
@@ -256,7 +256,7 @@ The plug's `Switch.Set` call accepts `toggle_after`: the device flips the output
 = System design
 
 #figure(labelled("renders/hero.png", anchors.at("hero", default: (:)), aspect: 0.625),
-  caption: [The build. A: windowed toaster on the base plate. B: OLED eyes. C: front camera, behind the face plate, looking at the window. D: base plate. E: electronics pod. F: smart plug. G: slot-end thermocouple. A rear camera (not visible) looks through the back window.])
+  caption: [The build. A: windowed toaster on the base plate. B: AMOLED face. C: front camera, behind the face plate, looking at the window. D: base plate. E: electronics pod. F: smart plug. G: slot-end thermocouple. A rear camera (not visible) looks through the back window.])
 
 == Architecture
 
@@ -267,11 +267,11 @@ The plug's `Switch.Set` call accepts `toggle_after`: the device flips the output
   text(16pt, fill: toast)[→],
   block(fill: toast.lighten(88%), inset: 8pt, radius: 4pt, width: 100%)[
     *Raspberry Pi 5* \
-    #text(9pt)[`vision.py` LED differencing → #ls \ `estimator.py` Kalman + stop law \ `controller.py` states + interlocks \ `face.py` eyes + status \ `shelly.py` dead-man heartbeat \ systemd watchdog 5 s]],
+    #text(9pt)[`vision.py` LED differencing → #ls \ `estimator.py` Kalman + stop law \ `controller.py` states + interlocks \ `face.py` eyes + HUD (own 30 fps thread) \ `shelly.py` dead-man heartbeat \ systemd watchdog 5 s]],
   text(16pt, fill: toast)[→],
   block(fill: soft, inset: 8pt, radius: 4pt, width: 100%)[
     *Actuators / outputs* \
-    #text(9pt)[Shelly plug → toaster \ (power cut = pop) \ 2 × RGB OLED eyes (SPI1) \ buzzer \ JSON web API (LAN, port 8400)]],
+    #text(9pt)[Shelly plug → toaster \ (power cut = pop) \ 6.67" AMOLED face (HDMI) \ buzzer \ JSON web API (LAN, port 8400)]],
 )
 
 == States
@@ -289,24 +289,23 @@ The plug's `Switch.Set` call accepts `toggle_after`: the device flips the output
 #table(columns: (1fr, auto, 1fr),
   [Signal], [GPIO (pin)], [Goes to],
   [SPI0 SCLK / MISO / CE0], [11 (23) / 9 (21) / 8 (24)], [MAX31855 SCK / DO / CS],
-  [SPI1 SCLK / MOSI], [21 (40) / 20 (38)], [both OLEDs SCK / DIN],
-  [SPI1 CE0 / CE1], [18 (12) / 17 (11)], [left eye CS / right eye CS],
-  [OLED DC, RST left, RST right], [24 (18), 25 (22), 23 (16)], [both DC; separate resets],
   [LED bars], [16 (36)], [logic-level MOSFET gate (100 Ω series, 100 kΩ pull-down)],
   [1-Wire], [4 (7)], [2 × DS18B20, 4.7 kΩ pull-up to 3V3],
   [Buttons: level, acknowledge], [5 (29), 6 (31)], [to GND, internal pull-ups],
   [Buzzer], [13 (33)], [active 5 V buzzer via NPN or MOSFET],
-  [3V3 / 5V / GND], [1, 17 / 2, 4 / 6, 9, 14, 20 ...], [3V3: sensors + OLEDs; 5V: fans + LEDs],
+  [3V3 / 5V / GND], [1, 17 / 2, 4 / 6, 9, 14, 20 ...], [3V3: sensors; 5V: fans + LEDs],
 )
 
-Power budget (5 V): Pi 5 under load ~8 W, two cameras ~0.5 W, two OLEDs ~0.4 W (mostly black pixels draw nothing), LED bars 5 W peak at 50 % duty, two 30 mm fans ~1 W: about 15 W peak, well inside the official 27 W supply. The Pi's supply goes into an *ordinary* socket, never through the smart plug, or the brain would switch itself off.
+The face needs no GPIO at all: micro-HDMI 0 goes to the AMOLED's driver board and one USB-A port powers it (5 V, about 0.6 A; on the official 27 W supply the Pi 5 allows 1.6 A across its USB ports). Both MIPI connectors stay with the cameras, and SPI1 plus GPIO 17, 18, 23, 24 and 25 are free for later.
+
+Power budget (5 V): Pi 5 under load ≈8 W, two cameras ≈0.5 W, the AMOLED ≈3 W typical (black pixels draw nothing and the interlace halves the eyes), LED bars 5 W peak at 50 % duty, two 30 mm fans ≈1 W: about 18 W peak, inside the official 27 W supply. The Pi's supply goes into an *ordinary* socket, never through the smart plug, or the brain would switch itself off.
 
 // ============================================================================ 7
 = Vision: measuring toast through a window
 
 == The visor
 
-The front camera sits in the middle of the visor, between the eyes, #d.optics.d_bread_mm mm from the bread plane. With the Wide lens (#d.optics.hfov° × #d.optics.vfov° field of view, #link("https://datasheets.raspberrypi.com/camera/sensor-assembly-product-brief.pdf")[Raspberry Pi]) it covers #d.optics.width_cov_mm mm horizontally, so both slices take #f(d.optics.bread_frac * 100, n: 0) % of the frame width: about #d.optics.px_per_mm pixels per millimetre at 1536 × 864, far more than a median needs.
+The front camera sits in the middle of the visor, right behind the face, #d.optics.d_bread_mm mm from the bread plane. With the Wide lens (#d.optics.hfov° × #d.optics.vfov° field of view, #link("https://datasheets.raspberrypi.com/camera/sensor-assembly-product-brief.pdf")[Raspberry Pi]) it covers #d.optics.width_cov_mm mm horizontally, so both slices take #f(d.optics.bread_frac * 100, n: 0) % of the frame width: about #d.optics.px_per_mm pixels per millimetre at 1536 × 864, far more than a median needs.
 
 #figure(image("figures/optics_section.svg", width: 84%),
   caption: [Glare geometry. The window reflects a few percent per glass surface, so the LED bar would show up as a bright smear if its mirror image fell inside the bread region. Mounted on the visor's hood, its reflection appears at +#d.optics.glare_outer_deg° while the bread spans #d.optics.bread_bot_deg° to +#d.optics.bread_top_deg°: a #d.optics.glare_margin_deg° margin. Never mount the LEDs below the camera.])
@@ -364,26 +363,47 @@ Two parameters are learned after every toast from what the camera sees after the
 // ============================================================================ 9
 = The face
 
-Two 1.5" 128 × 128 RGB OLEDs (SSD1351, SPI) sit behind a black glass face plate. OLED pixels that show black are *off*, so the eyes float on true black, the look you asked for. The left eye's bottom band shows a live status line; the right eye mirrors the left.
+The face is one wide *6.67" flexible AMOLED* (2400 × 1080, 20:9, 450 cd/m², 1.2 mm thick, #link("https://www.dfrobot.com/product-3113.html")[DFRobot DFR1262]) behind a black glass face plate. AMOLED pixels that show black are *off*, so the eyes float on true black, the look you asked for. It ships with a MIPI-to-HDMI driver board and plugs into the Pi like a monitor, with no `config.txt` change: both of the Pi 5's MIPI connectors already belong to the cameras, and HDMI frees the SPI bus and five GPIOs the old pair of small eyes needed.
 
-#figure(image("figures/faces.png", width: 100%),
-  caption: [Every emotion, rendered by the same `face.py` that drives the panels (3× nearest-neighbour upscale). While toasting, the eye fill is the bread colour the camera measures, so you can read the doneness from across the kitchen; the cyan ring says "AI".])
-
-#table(columns: (auto, 1fr, 1fr),
-  [Emotion], [When], [Look],
-  [sleepy], [READY, nothing happening], [half-closed, dim, slow blinks],
-  [curious], [READY, bread detected], [wide open, glancing],
-  [focused], [TOASTING], [lids lowered, looking down at the bread, eye = bread colour],
-  [excited], [less than 20 s left], [bigger, sparkles],
-  [happy], [DONE (popped on target)], [closed ^ ^ arcs, gold],
-  [worried], [warning (glare, weak LED signal)], [inner corners up, amber],
-  [alarm], [ABORT], [red X, shaking, reason on the status line],
-  [off], [2 minutes idle], [everything black],
+#table(columns: (auto, 1fr, 1fr, 1fr),
+  [], [*DFRobot DFR1262 (pick)*], [Waveshare 5.5" HDMI AMOLED], [2 × 1.5" SSD1351 (v1)],
+  [Panel], [6.67" flexible AMOLED, 1.2 mm], [5.5" AMOLED, toughened glass], [two 1.5" colour OLEDs],
+  [Pixels], [2400 × 1080, 20:9: as wide as a visor], [1080 × 1920, portrait by default], [2 × 128 × 128],
+  [Link], [HDMI + 5 V micro-USB, ≈3 W], [HDMI + USB touch], [SPI1 + 5 GPIOs],
+  [Plus], [bendable: a curved visor is possible], [5-point touch, 170° view], [cheap, tiny],
+  [Catch], [no touch, no cover glass of its own], [bare panel is fragile; narrower face], [two separate eyes, no room for a HUD],
+  [Price], [199 USD], [about 120 to 150 USD], [about 50 €],
 )
 
-*Burn-in.* OLEDs age where they are lit, and a pair of eyes is the worst case: same place, all day. The eyes never sit still (saccades every 0.8 to 2.5 s, blinks, a slow breathing scale, a 1 px drift every minute), the status band is dimmer than the eyes, and the panels switch off after 2 minutes of nothing.
+Sources: #link("https://www.cnx-software.com/2026/05/08/6-67-inch-flexible-amoled-display-works-with-raspberry-pi-lattepanda-sbc-hdmi/")[CNX Software], #link("https://www.waveshare.com/product/raspberry-pi/displays/oled/5.5inch-hdmi-amoled.htm")[Waveshare], #link("https://waveshare.com/wiki/5.5inch_HDMI_AMOLED")[Waveshare wiki]. The DFRobot wins because a 20:9 strip is the shape of a face, the glass plate in front protects it, and nobody pokes a toaster's eyes anyway.
 
-*Bus budget.* One frame is 128 × 128 × 16 bit = 262 kbit; at a 16 MHz SPI clock that is 16.4 ms per eye, 33 ms for both. At 10 frames per second the bus is busy a third of the time, on its own SPI1 so it never delays the thermocouple on SPI0.
+*Style: Cozmo, but white.* The eyes borrow the language of Anki's Cozmo, Living.ai's EMO and the open-source #link("https://github.com/FluxGarage/RoboEyes")[FluxGarage RoboEyes] library: two solid, blocky, rounded rectangles, no pupils, no highlights. Every expression comes from *shape*: lids cut in from the top (flat for focus, slanted for anger or worry), an elliptical cut from below turns an eye into a happy arch, one eye grows when curious, both hop when excited. That is why the style reads from across a kitchen. White everywhere; red only for ABORT, so red always means something is wrong.
+
+#figure(image("figures/faces.png", width: 100%), placement: auto,
+  caption: [Every mood, drawn by the same `face.py` that drives the panel (960 × 432 frame, shown 2.5× larger on the panel; interlace off here so the shapes read at this size). The dim strip only appears while toasting: #ls, a bar from raw bread to dark toast with your target tick and a dot in the bread colour the camera measures, time left and slot temperature.])
+
+#table(columns: (auto, 1fr, 1fr),
+  [Mood], [When], [Look],
+  [sleepy], [READY, nothing happening], [low, dim slits, floating z's, slow blinks],
+  [curious], [READY, bread detected], [one eye bigger, glancing around],
+  [focused], [TOASTING], [flat lowered lids, slight frown],
+  [excited], [less than 20 s left], [big, round, bouncing],
+  [happy], [DONE (popped on target)], [happy arches, a little hop],
+  [worried], [warning (glare, weak LED signal)], [inner corners up],
+  [alarm], [ABORT], [red, angry slant, shaking; the reason in the strip],
+  [off], [2 minutes idle], [every pixel off],
+)
+
+*Motion.* Moods never snap: size, lids, tilt, arch and position all ease toward the new mood with an 80 ms time constant. Blinks squash the eye to a line and back in under 0.2 s at random 2 to 5 s intervals (twice as slow when sleepy). Glances are quick saccades, and the eye on the far side shrinks a little, which fakes a turn of the head.
+
+*Burn-in.* OLEDs age where they are lit, and a pair of eyes is the worst case: same place, all day. Cozmo's own SDK documents the fix this face copies: its screen is drawn interlaced, only every other line lit, and the lines swap at least every 30 s to prevent burn-in (#link("https://data.bit-bots.de/cozmo_sdk_doc/cozmosdk.anki.com/docs/generated/cozmo.oled_face.html")[Cozmo SDK]). Here the eyes are drawn 2 rows on, 2 rows off (0.32 mm bands on the panel) and swap every 30 s and on every mood change, so no pixel is lit more than half the time: half the wear, half the eye power, and the Cozmo scanline look up close. Figure @interlace shows it up close. On top of that the eyes never sit still, the frame drifts ±2 px, the strip is dim and temporary, and the screen goes black after 2 minutes of nothing.
+
+#figure(image("figures/interlace.png", width: 52%),
+  caption: [The interlace up close (left eye, 3× nearest-neighbour): the rows lit now are dark 30 s later, so every pixel shares the wear.]) <interlace>
+
+*Render budget.* `face.py` draws a frame with Pillow in about 2 ms on the machine that made this report (allow ≈10 ms on the Pi 5). Only that small frame is uploaded; the GPU scales it 2.5× with nearest-neighbour, so 2 frame rows become exactly 5 panel rows and the interlace stays even. The face runs in its own 30 fps thread, so a slow frame or a stuck HDMI flip can never delay the plug heartbeat or the stop decision.
+
+*Heat.* The panel is rated −20 to 60 °C (#link("https://littlebirdelectronics.com.au/products/6-67-flexible-amoled-display-for-lattepanda-raspberry-pi-2400x1080-450cd-m-bendable-screen")[Little Bird, DFRobot data]). It faces away from the toaster, on the cool side of the shell and the polished shield, and the front camera's DS18B20 sits in the same shell.
 
 // ============================================================================ 10
 = Safety engineering
@@ -404,7 +424,7 @@ Two 1.5" 128 × 128 RGB OLEDs (SSD1351, SPI) sit behind a black glass face plate
   [Failure], [Detection], [Reaction], [Residual risk],
   [Pi crash / code hang], [plug timer, systemd watchdog], [off ≤ #d.elec.deadman_s s, service restarted], [#f(d.deadman.dL, n: 1) #ls darker (sim)],
   [Wi-Fi down], [plug timer; RPC errors ×3], [off ≤ #d.elec.deadman_s s, ABORT], [same],
-  [Relay welded closed], [power > 30 W while commanded off], [ABORT, "unplug at the wall" on the eyes], [toaster's own timer],
+  [Relay welded closed], [power > 30 W while commanded off], [ABORT, "unplug at the wall" on the face], [toaster's own timer],
   [Thermocouple open / shorted], [MAX31855 fault bits], [ABORT, pop], [none],
   [Camera dead / frozen], [no valid frame for 3 s], [ABORT, pop], [none],
   [Glare / LED failure], [saturation fraction, signal level], [frame rejected, worried face; stale → ABORT], [none],
@@ -443,7 +463,8 @@ Prices are what I found in December 2026, including VAT, rounded; check before y
   ("Active Cooler + 27 W USB-C PSU + 32 GB A2 microSD", "official PSU, separate socket", "official", 30),
   ("2 × Camera Module 3 Wide (IR-cut, not NoIR)", "wide = 102° view at 20 cm; IR-cut avoids element IR", "Raspberry Pi", 75),
   ("2 × Pi 5 camera cable 300 mm", "22-pin mini to 15-pin", "Raspberry Pi", 6),
-  ("2 × 1.5\" RGB OLED 128×128, SSD1351, SPI", "colour panels, true black", "e.g. Waveshare", 50),
+  ("6.67\" flexible AMOLED 2400×1080 + MIPI-to-HDMI driver", "the face; true black; 199 USD + VAT", "DFRobot DFR1262", 205),
+  ("Micro-HDMI to HDMI cable, 30 cm", "Pi 5 to the driver board (not in the kit)", "any", 8),
   ("Shelly Plug S Gen3", "12 A, power meter, local API", "shelly.com", 24),
   ("MAX31855 breakout", "K-type, fault detection", "Adafruit 269", 17),
   ("Glass-braid K thermocouple", "ungrounded bead, 500 °C", "Adafruit 270", 11),
@@ -451,8 +472,8 @@ Prices are what I found in December 2026, including VAT, rounded; check before y
   ("2 × 30 mm 5 V fan, 2 × DS18B20", "camera cooling + its thermometer", "any", 14),
   ("Polished aluminium sheet 0.5-1 mm", "heat shields", "DIY store", 8),
   ("White unglazed porcelain chip", "reference chip, about 2 × 2 cm", "a spare tile", 2),
-  ("ASA or PETG filament (~300 g), M3 screws, wire", "visor, posts, pod", "any", 28),
-  ("Black acrylic 3 mm, 21 × 7 cm", "face plate", "any", 6),
+  ("ASA or PETG filament (≈300 g), M3 screws, wire", "visor, posts, pod", "any", 28),
+  ("Black acrylic 3 mm, 21 × 8.5 cm", "face plate in front of the AMOLED", "any", 6),
   ("2 buttons, active buzzer, base plate", "orange = level, black = acknowledge", "any", 22),
 )
 #table(columns: (1.15fr, 1.4fr, auto, auto),
@@ -460,6 +481,8 @@ Prices are what I found in December 2026, including VAT, rounded; check before y
   ..bom.map(r => (r.at(0), r.at(1), r.at(2), str(r.at(3)))).flatten(),
   [*Total*], [], [], [*#bom.map(r => r.at(3)).sum()*],
 )
+
+The face is the big line, about a quarter of the kit; the budget (R10) went from 700 € to 850 € for it. The 2 GB Pi 5 also works if you need some of it back.
 
 #note([Don't buy], color: red)[NoIR cameras (they see the elements' infrared). A toaster with a purely mechanical timer: it must release its latch when power is cut (test T5). Unbranded "40 A" SSRs. PLA for anything near the toaster. Grounded-junction thermocouples (the MAX31855 can't read them).]
 
@@ -486,15 +509,15 @@ Every step ends with a check. Don't start the next step until it passes.
   Mount camera + polished shield + fan on the rear post, lens on the window centre line, #d.thermal.gap_mm mm from the glass; its LED bar goes *above* the camera. \
   *Check:* live preview shows both slices with margin on every side.]
 
-#step(4, "Front visor with the eyes", "renders/step4.png")[
-  Assemble from the face out: black face plate, OLED eyes, shell, camera between the eyes, fan, polished shield; LED bars on the hood above. Bolt it to the posts, #d.thermal.gap_mm mm from the window, level. \
+#step(4, "Front visor with the face", "renders/step4.png")[
+  Assemble from the face out: black face plate, the AMOLED (a few dots of neutral silicone on its back; never fold the FPC), its driver board, shell, camera behind the middle of the face, fan, polished shield; LED bars on the hood above. Bolt it to the posts, #d.thermal.gap_mm mm from the window, level. \
   *Check:* `face.py` demo shows all emotions; the LED reflection stays above the bread in the preview.]
 
 #figure(labelled("renders/exploded.png", anchors.at("exploded", default: (:)), w: 62%, aspect: 1400 / 1100),
-  caption: [Visor stack, exploded. 1 black face plate, 2 RGB OLED eyes, 3 shell and posts, 4 fan, 5 camera board and lens, 6 polished heat shield with aperture, 7 LED bars and hood.])
+  caption: [Visor stack, exploded. 1 black face plate, 2 the 6.67" AMOLED, 3 shell and posts, 4 fan, 5 camera board and lens, 6 polished heat shield with aperture, 7 LED bars and hood.])
 
 #step(5, "Electronics pod", "renders/step5.png")[
-  Pi 5 with Active Cooler, MAX31855 on SPI0, OLEDs on SPI1, both CSI ribbons, the LED MOSFET, fans, DS18B20s, buttons and buzzer, wired per the pin map (§6.3). Strain-relieve every cable at the pod; nothing may touch the toaster body. \
+  Pi 5 with Active Cooler, MAX31855 on SPI0, the AMOLED driver on micro-HDMI 0 and a USB-A port, both CSI ribbons, the LED MOSFET, fans, DS18B20s, buttons and buzzer, wired per the pin map (§6.3). Strain-relieve every cable at the pod; nothing may touch the toaster body. \
   *Check:* `pytest` passes on the Pi; `systemctl status toaster400` is active.]
 
 #step(6, "Power", "renders/step6.png")[
@@ -502,7 +525,7 @@ Every step ends with a check. Don't start the next step until it passes.
   *Check (T4, T5, T6):* pull the Pi's power while READY: the plug goes off within 6 s. Switch the plug off mid-toast: the toast pops within 1 s. In READY, the relay never clicks.]
 
 #figure(image("renders/electronics.png", width: 88%),
-  caption: [Bench wiring before it goes in the pod: Pi 5 with the MAX31855 (blue) on SPI0 and the two OLED eyes on SPI1, the LED MOSFET, the buzzer, the thermocouple and a camera ribbon.])
+  caption: [Bench wiring before it goes in the pod: Pi 5 with the MAX31855 (blue) on SPI0, the 6.67" AMOLED with its FPC and MIPI-to-HDMI driver board on micro-HDMI 0 (5 V from a USB-A port), the LED MOSFET, the buzzer, the thermocouple and a camera ribbon.])
 
 // ============================================================================ 13
 = Software and calibration
@@ -538,7 +561,7 @@ curl --digest -u admin:$PASS "http://192.168.1.60/rpc/Switch.Set?id=0&on=false"
 + *Exposure (T7).* LED on, empty slot: raise `exposure_us` until the brightest bread-area pixels peak near 200/255 with the elements cold. Cover the LED: the differenced signal must drop below 0.005.
 + *ROIs and chip (T8).* Draw one box per slice on each camera, and one on the reference chip. Record the empty-slot #ls.
 + *Doneness ladder (T9).* Toast five slices at targets 70, 66, 62, 58 and 54. Put them in a row, pick your favourite, set `target_L`. The orange button cycles light / medium / dark around it.
-+ *Break-in.* The first ~10 toasts teach $tau_c$ and the bias. Watch them in `/api/status` (log events "learned").
++ *Break-in.* The first ≈10 toasts teach $tau_c$ and the bias. Watch them in `/api/status` (log events "learned").
 
 // ============================================================================ 14
 = Test plan
@@ -558,7 +581,7 @@ curl --digest -u admin:$PASS "http://192.168.1.60/rpc/Switch.Set?id=0&on=false"
   [T11], [Set `burnt_L` to 70 temporarily, toast], [ABORT + pop + red eyes at #ls 70],
   [T12], [Plug commanded off, read its meter], [< 5 W],
   [T13], [`nmap` from a non-listed device; from the laptop], [8400 filtered; open],
-  [T14], [Leave it alone for 3 minutes], [eyes off],
+  [T14], [Leave it alone for 3 minutes], [screen black (every pixel off)],
 )
 
 // ============================================================================ 15
@@ -596,5 +619,6 @@ Element output $phi$ (first order, 6 s on, 3 s off, scaled by $(V/230)^2$); slot
 - Plug: #link("https://www.shelly.com/products/shelly-plug-s-gen3-1")[Shelly Plug S Gen3]; #link("https://asia.shelly.com/products/shelly-plug-s-gen3")[Shelly specs (switching cycles)]; #link("https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Switch")[Shelly Switch API]; #link("https://www.home-assistant.io/actions/shelly.command/")[Home Assistant, Shelly command].
 - Raspberry Pi: #link("https://www.raspberrypi.com/documentation/accessories/camera-module-3.html")[Camera Module 3 docs]; #link("https://datasheets.raspberrypi.com/camera/sensor-assembly-product-brief.pdf")[sensor assembly brief]; #link("https://www.raspberrypi.com/products/ai-hat-plus-2/")[AI HAT+ 2]; #link("https://www.phoronix.com/news/Raspberry-Pi-5-2GB-Price-77.50")[Phoronix, Pi 5 prices]; #link("https://fr.rs-online.com/web/p/raspberry-pi/0219253")[RS France, Pi 5 4 GB]; #link("https://www.ultralytics.com/blog/raspberry-pi-object-detection")[Ultralytics, YOLO on Pi 5].
 - Sensors and parts: #link("https://learn.adafruit.com/thermocouple?view=all")[Adafruit MAX31855 guide]; #link("https://www.adafruit.com/product/270")[Adafruit glass-braid thermocouple]; #link("https://protosupplies.com/inferior-counterfeit-fotek-ssr-25-solid-state-relays-on-the-market/")[ProtoSupplies, counterfeit SSRs]; #link("https://www.digikey.com/es/maker/projects/how-to-build-a-solder-reflow-oven/6c52df4782084f8d97c62d1349df058f")[DigiKey, reflow oven build].
+- Face: #link("https://www.dfrobot.com/product-3113.html")[DFRobot DFR1262]; #link("https://www.cnx-software.com/2026/05/08/6-67-inch-flexible-amoled-display-works-with-raspberry-pi-lattepanda-sbc-hdmi/")[CNX Software]; #link("https://littlebirdelectronics.com.au/products/6-67-flexible-amoled-display-for-lattepanda-raspberry-pi-2400x1080-450cd-m-bendable-screen")[Little Bird (DFR1262 specs)]; #link("https://www.waveshare.com/product/raspberry-pi/displays/oled/5.5inch-hdmi-amoled.htm")[Waveshare 5.5" HDMI AMOLED]; #link("https://waveshare.com/wiki/5.5inch_HDMI_AMOLED")[Waveshare wiki]; #link("https://data.bit-bots.de/cozmo_sdk_doc/cozmosdk.anki.com/docs/generated/cozmo.oled_face.html")[Cozmo SDK, oled_face (interlace)]; #link("https://github.com/FluxGarage/RoboEyes")[FluxGarage RoboEyes].
 - Thermal: #link("https://support.aeg.co.uk/support-articles/article/oven-front-panel-door-gets-hot")[AEG, oven door temperatures].
 - Electricity price used: EDF Tarif Bleu base, 0.2001 €/kWh from 1 August 2026 (#link("https://particulier.edf.fr/fr/accueil/guide-energie/electricite/prix-kwh-electricite.html")[EDF]).

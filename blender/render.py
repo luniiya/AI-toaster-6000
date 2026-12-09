@@ -2,7 +2,7 @@
 TOASTER-400 procedural scene + renders.
 
 Builds the whole kit from primitives (windowed pop-up toaster, base plate,
-OLED-eyed front visor with camera, rear camera, electronics pod, smart plug),
+AMOLED-faced front visor with camera, rear camera, electronics pod, smart plug),
 then renders:
   hero, side  photoreal views, quartz elements glowing, eyes on
   exploded    exploded view + label anchors (JSON for the Typst overlay)
@@ -380,8 +380,9 @@ def cam_module(name, at, look_dir_y, parent_group):
 
 
 def build_visor():
-    """Front 'face': two RGB OLED eyes outward behind a black glass face plate,
-    camera + polished heat shield + LED bars on the side facing the window."""
+    """Front 'face': one 6.67in AMOLED (154.6 x 69.6 mm active area, DFRobot
+    DFR1262 class) behind a black glass face plate; camera + polished heat
+    shield + LED bars on the side facing the window."""
     objs = []
     y_back, depth = VISOR_Y, 0.030
     yc = y_back - depth / 2
@@ -389,15 +390,13 @@ def build_visor():
     for x in (-0.105, 0.105):
         p = box("visor_post", (0.014, 0.014, zc - 0.04), (x, yc, BASE["t"] + (zc - 0.04) / 2), MATS["kit"], bevel=0.003)
         objs.append(tag(p, "visor"))
-    shell = box("visor_shell", (0.235, depth, 0.092), (0, yc, zc), MATS["kit"], bevel=0.018, segs=6)
-    face = box("face_glass", (0.205, 0.004, 0.066), (0, y_back - depth - 0.001, zc), MATS["face_glass"], bevel=0.012, segs=6)
+    shell = box("visor_shell", (0.235, depth, 0.100), (0, yc, zc), MATS["kit"], bevel=0.016, segs=6)
+    face = box("face_glass", (0.205, 0.004, 0.084), (0, y_back - depth - 0.001, zc), MATS["face_glass"], bevel=0.010, segs=6)
     hood = box("visor_hood", (0.215, 0.050, 0.006), (0, y_back + 0.022, zc + 0.050), MATS["kit"], bevel=0.003)
     objs += [tag(shell, "visor"), tag(face, "visor"), tag(hood, "visor")]
-    for side, tex in ((-1, "L"), (1, "R")):
-        x = side * 0.050
-        scr = plane(f"oled_{tex}", (0.0385, 0.0385), (x, y_back - depth - 0.0034, zc + 0.002), (math.pi / 2, 0, 0),
-                    MATS[f"eye_{tex}"])
-        objs.append(tag(scr, "visor", "oled"))
+    scr = plane("amoled_screen", (0.15456, 0.069552), (0, y_back - depth - 0.0034, zc + 0.002), (math.pi / 2, 0, 0),
+                MATS["face_toasting"])
+    objs.append(tag(scr, "visor", "oled"))
     objs += cam_module("front_cam", Vector((0.0, y_back + 0.002, zc - 0.004)), +1, "visor_cam")
     for x in (-0.068, 0.068):
         lb = box("led_bar", (0.075, 0.010, 0.008), (x, y_back + 0.030, zc + 0.058), MATS["alu"], bevel=0.002)
@@ -523,24 +522,31 @@ def build_electronics_set(origin):
     objs.append(box("max_pcb", (0.032, 0.022, 0.0016), bo + Vector((0, 0, 0.0008)), MATS["pcb_blue"], bevel=0.001))
     objs.append(box("max_chip", (0.005, 0.004, 0.0015), bo + Vector((0.002, 0.0, 0.0024)), MATS["chip"]))
     objs.append(box("max_term", (0.009, 0.010, 0.009), bo + Vector((0.012, 0.0, 0.0061)), MATS["wire_blue"], bevel=0.0008))
-    # two OLED eye modules
-    for k, (dx, tex) in enumerate(((0.085, "L"), (0.150, "R"))):
-        oo = origin + Vector((dx, 0.055, 0.004))
-        objs.append(box(f"oled_pcb{k}", (0.045, 0.045, 0.0016), oo, MATS["chip"], bevel=0.002))
-        objs.append(plane(f"oled_scr{k}", (0.0385, 0.0385), oo + Vector((0, 0, 0.0012)), (0, 0, 0), MATS[f"eye_{tex}"]))
+    # the 6.67in flexible AMOLED (1.2 mm module), its FPC and the MIPI-to-HDMI driver board
+    so = origin + Vector((0.118, 0.088, 0.0028))
+    objs.append(box("amoled_mod", (0.16256, 0.07446, 0.0012), so, MATS["chip"], bevel=0.0006))
+    objs.append(plane("amoled_scr", (0.15456, 0.069552), so + Vector((0, 0, 0.00065)), (0, 0, 0), MATS["face_happy"]))
+    objs.append(box("amoled_fpc", (0.018, 0.012, 0.0003), origin + Vector((0.070, 0.046, 0.0025)), MATS["fpc"]))
+    do = origin + Vector((0.070, 0.026, 0.0028))
+    objs.append(box("drv_pcb", (0.046, 0.030, 0.0016), do, MATS["chip"], bevel=0.001))
+    objs.append(box("drv_ic", (0.010, 0.010, 0.0012), do + Vector((0.006, 0.002, 0.0014)), MATS["chip"]))
+    objs.append(box("drv_hdmi", (0.0075, 0.007, 0.0032), do + Vector((-0.019, -0.006, 0.0024)), MATS["steel"]))
+    objs.append(box("drv_usb", (0.0075, 0.0055, 0.0028), do + Vector((-0.019, 0.007, 0.0022)), MATS["steel"]))
+    objs.append(box("pi_hdmi0", (0.0065, 0.0075, 0.003), pi_o + Vector((-0.0167, 0.0265, 0.003)), MATS["steel"]))
     # MOSFET LED driver + buzzer
     objs.append(box("mosfet", (0.020, 0.016, 0.0016), origin + Vector((0.165, -0.035, 0.003)), MATS["pcb_blue"], bevel=0.001))
     objs.append(cyl("buzzer", 0.006, 0.009, origin + Vector((0.140, -0.065, 0.006)), m=MATS["chip"]))
-    # jumpers: SPI0 to the MAX31855, SPI1 to the OLEDs
+    # jumpers: SPI0 to the MAX31855
     cols = ["wire_red", "wire_black", "wire_yellow", "wire_green", "wire_blue"]
     for i, c in enumerate(cols):
         st = pi_o + Vector(((-0.0281 + (i * 2 + 4) * 0.00254), -0.0258, 0.012))
         en = bo + Vector((-0.013, -0.006 + i * 0.0025, 0.004))
         objs.append(curve(f"j{i}", [st, (st + en) / 2 + Vector((0, -0.03 - 0.004 * i, 0.03)), en], 0.0007, MATS[c]))
-    for i, c in enumerate(["wire_white", "wire_yellow", "wire_green", "wire_red", "wire_black", "wire_blue"]):
-        st = pi_o + Vector(((-0.0281 + (i * 2 + 20) * 0.00254), -0.0232, 0.012))
-        en = origin + Vector((0.085 + (0.065 if i % 2 else 0.0), 0.0315, 0.006))
-        objs.append(curve(f"k{i}", [st, (st + en) / 2 + Vector((0, -0.01, 0.035 + 0.004 * i)), en], 0.0007, MATS[c]))
+    # micro-HDMI 0 -> driver HDMI in, Pi USB-A -> driver 5 V
+    objs.append(curve("hdmi_cable", [pi_o + Vector((-0.0167, 0.031, 0.003)), pi_o + Vector((-0.012, 0.060, 0.010)),
+                                     do + Vector((-0.050, -0.002, 0.012)), do + Vector((-0.0235, -0.006, 0.0024))], 0.0022, MATS["cable_grey"]))
+    objs.append(curve("drv_5v", [pi_o + Vector((0.0435, 0.020, 0.0096)), pi_o + Vector((0.052, 0.024, 0.010)),
+                                 do + Vector((-0.032, 0.012, 0.008)), do + Vector((-0.0225, 0.007, 0.0022))], 0.0012, MATS["wire_black"]))
     objs.append(curve("tc_lead", [bo + Vector((0.016, 0.0, 0.006)), bo + Vector((0.05, -0.01, 0.006)),
                                   origin + Vector((0.20, -0.08, 0.004)), origin + Vector((0.12, -0.10, 0.004))], 0.0011, MATS["braid"]))
     objs.append(curve("csi_a", [pi_o + Vector((0.020, 0.006, 0.005)), pi_o + Vector((0.03, 0.06, 0.02)),
@@ -722,8 +728,9 @@ def main():
     mat("base", (0.07, 0.07, 0.08), metallic=0.6, rough=0.35)      # aluminium plate, black anodised
     mat("btn_orange", (0.95, 0.40, 0.08), rough=0.35, coat=0.5)
     mat("face_glass", (0.0015, 0.0015, 0.002), rough=0.22, coat=0.25)
-    tex_emission("eye_L", os.path.abspath(os.path.join(args.tex, "tex_toasting_L.png")), 4.5)
-    tex_emission("eye_R", os.path.abspath(os.path.join(args.tex, "tex_toasting_R.png")), 4.5)
+    mat("fpc", (0.55, 0.28, 0.04), rough=0.35, coat=0.4)              # polyimide flex
+    tex_emission("face_toasting", os.path.abspath(os.path.join(args.tex, "tex_face_toasting.png")), 7.0)
+    tex_emission("face_happy", os.path.abspath(os.path.join(args.tex, "tex_face_happy.png")), 7.0)
     setup_world()
     setup_lights()
     build_kitchen()
@@ -743,7 +750,7 @@ def main():
         z0 = BASE["t"] + 0.008
         hp = {
             "A": (-0.12, -TW / 2, z0 + 0.15),            # windowed toaster
-            "B": (-0.050, VISOR_Y - 0.035, 0.152),        # OLED eyes
+            "B": (-0.050, VISOR_Y - 0.035, 0.152),        # AMOLED face
             "C": (0.0, VISOR_Y - 0.03, 0.198),            # front camera (behind the face)
             "D": (-0.20, -0.25, BASE["t"]),               # base plate
             "E": (POD.x, POD.y - 0.03, 0.075),            # electronics pod
@@ -789,7 +796,7 @@ def main():
             if ob.type in ("MESH", "CURVE", "FONT") and not ob.name.startswith(("countertop", "wall")):
                 ob.hide_render = not any(ob in GROUPS.get(g, []) for g in keep_groups)
         # explode along +Y (toward the toaster), in assembly order
-        order = [("face_glass", (-0.11, -0.055)), ("oled_", (-0.065, 0.02)),
+        order = [("face_glass", (-0.11, -0.055)), ("amoled_", (-0.065, 0.02)),
                  ("visor_shell", (0.0, 0.10)), ("visor_post", (0.0, 0.10)),
                  ("front_cam_fan", (0.05, 0.20)), ("front_cam_pcb", (0.08, 0.245)), ("front_cam_lens", (0.08, 0.245)),
                  ("front_cam_shield", (0.12, 0.29)), ("front_cam_aperture", (0.12, 0.29)),
@@ -811,7 +818,7 @@ def main():
         do_render(ex_cam, os.path.join(args.out, "exploded.png"))
         pts = {
             "1": (0.10, VISOR_Y - 0.141, 0.150 - 0.055),            # face glass
-            "2": (0.069, VISOR_Y - 0.099, 0.152 + 0.02),            # OLED eyes
+            "2": (0.072, VISOR_Y - 0.099, 0.152 + 0.02),            # AMOLED face
             "3": (0.118, VISOR_Y - 0.015, 0.150 + 0.10),            # shell + posts
             "4": (0.015, VISOR_Y + 0.010, 0.146 + 0.20),            # fan
             "5": (0.014, VISOR_Y + 0.078, 0.146 + 0.245),           # camera board + lens
