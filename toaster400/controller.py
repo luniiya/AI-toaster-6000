@@ -204,8 +204,9 @@ class Controller:
         timed_out = self.t_cut is not None and k.t - self.t_cut > self.limits.done_timeout_s
         if held and (removed or timed_out):
             if self.L_cut is not None and self.last_L is not None:
-                tau = self.carry.learn(self.L_cut, self.v_cut, self.last_L)
-                self._event(k.t, "learned", L_final=round(self.last_L, 2), tau_c=round(tau, 1))
+                tau = self.carry.learn(self.L_cut, self.v_cut, self.last_L, self.target_L)
+                self._event(k.t, "learned", L_final=round(self.last_L, 2), tau_c=round(tau, 1),
+                            bias=round(self.carry.bias, 2))
             self._ready(k.t, "toast removed" if removed else "done timeout")
 
     @property

@@ -315,11 +315,12 @@ rng = random.Random(42)
 ctl = Controller(target_L=TARGET)
 ctl.carry.tau_c = 20.0
 learn = []
-for i in range(20):
+for i in range(25):
     c = random_conditions(rng)
     out = run_toast("predictive", make_sim(c, 1000 + i), TARGET, controller=ctl)
     learn.append((i + 1, out["final_L"] - TARGET, out["tau_c"]))
 TAU_LEARNED = ctl.carry.tau_c
+BIAS_LEARNED = ctl.carry.bias
 
 # nominal trace
 nom = run_toast("predictive", ToasterSim(seed=7), TARGET, controller=ctl, trace=True)
@@ -364,6 +365,7 @@ def back_to_back(strategy, n=5, gap_s=20.0, seed=5):
     res = []
     c_local = Controller(target_L=TARGET)
     c_local.carry.tau_c = TAU_LEARNED
+    c_local.carry.bias = BIAS_LEARNED
     for i in range(n):
         s = ToasterSim(Tb0=Tb, seed=seed + i)
         out = run_toast(strategy, s, TARGET, controller=c_local if strategy == "predictive" else None,
@@ -400,7 +402,8 @@ for s in ("timer", "threshold", "predictive"):
         if s == "predictive":
             cl = Controller(target_L=TARGET)
             cl.carry.tau_c = TAU_LEARNED
-            cl.carry.alpha = 0.0           # frozen: judge the law, not the learner
+            cl.carry.bias = BIAS_LEARNED
+            cl.carry.alpha = cl.carry.beta = 0.0     # frozen: judge the law, not the learner
         out = run_toast(s, make_sim(c, 50_000 + i), TARGET, controller=cl, timer_s=T_TIMER)
         e.append(out["final_L"] - TARGET)
     errs[s] = e
@@ -412,7 +415,7 @@ def summary(e):
                 within2=round(100 * sum(abs(x) <= 2.3 for x in e) / len(e)), burnt=sum(1 for x in e if x + TARGET < 45))
 
 
-D["sim"] = dict(target=TARGET, timer_s=r(T_TIMER), tau_learned=r(TAU_LEARNED, 1), N=N,
+D["sim"] = dict(target=TARGET, timer_s=r(T_TIMER), tau_learned=r(TAU_LEARNED, 1), bias_learned=r(BIAS_LEARNED, 2), N=N,
                 nominal_cut_s=r(nom["t_cut"]), nominal_final=r(nom["final_L"], 2), nominal_energy_Wh=r(nom["energy_Wh"], 1),
                 nominal_eur=r(nom["energy_Wh"] / 1000 * price_kwh, 3),
                 timer_nominal_final=r(nom_timer["final_L"], 2),
