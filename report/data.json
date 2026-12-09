@@ -35,7 +35,8 @@
   "rate_ratio_190_vs_85": 152,
   "kwh_5min": 0.058,
   "eur_5min": 0.012,
-  "capex_per_toast_usd": 17
+  "capex_per_toast_usd": 17,
+  "carnot_cop": 4.23
  },
  "elec": {
   "P": 1450.0,

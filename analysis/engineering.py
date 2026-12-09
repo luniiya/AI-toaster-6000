@@ -126,6 +126,39 @@ ax.set_ylabel("time to golden, L* 76 → 62 (min)")
 ax.set_title("Browning time vs surface temperature (first-order L*, Ea = 66 kJ/mol)", loc="left")
 save(fig, "h100_kinetics.svg")
 
+# heat-pump loop: the only legal way to lift GPU heat above its own temperature
+Th, Tc_ = 150 + 273.15, 50 + 273.15
+D["h100"]["carnot_cop"] = r(Th / (Th - Tc_), 2)
+fig, ax = plt.subplots(figsize=(6.6, 2.9))
+ax.set_xlim(0, 10)
+ax.set_ylim(0, 4.6)
+ax.axis("off")
+ax.grid(False)
+
+
+def node(x, y, w, h, title, sub, color):
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.18", fc=color, ec="none"))
+    ax.text(x + w / 2, y + h * 0.62, title, ha="center", va="center", fontsize=9.5, weight="semibold", color="white")
+    ax.text(x + w / 2, y + h * 0.28, sub, ha="center", va="center", fontsize=7.8, color="white")
+
+
+node(0.5, 0.35, 2.9, 1.15, "Evaporator", "refrigerant boils at ~45 °C", TEAL)
+node(6.6, 0.35, 2.9, 1.15, "Compressor", f"+{h100['hp_W_comp_w']} W electricity", INK)
+node(6.6, 3.0, 2.9, 1.15, "Condenser", "gives off heat at ~150 °C", TOAST)
+node(0.5, 3.0, 2.9, 1.15, "Expansion valve", "pressure drop: cold again", GREY)
+kw = dict(arrowstyle="-|>", color=INK, lw=1.4, mutation_scale=14)
+ax.annotate("", xy=(6.55, 0.92), xytext=(3.45, 0.92), arrowprops=kw)
+ax.annotate("", xy=(8.05, 2.95), xytext=(8.05, 1.55), arrowprops=kw)
+ax.annotate("", xy=(3.45, 3.57), xytext=(6.55, 3.57), arrowprops=kw)
+ax.annotate("", xy=(1.95, 1.55), xytext=(1.95, 2.95), arrowprops=kw)
+ax.text(5.0, 1.12, "low-pressure vapour", ha="center", fontsize=7.8, color=GREY)
+ax.text(5.0, 3.77, "hot liquid", ha="center", fontsize=7.8, color=GREY)
+ax.text(5.0, 0.12, f"GPU coolant (~50 °C) in: {h100['tdp_sxm_w']} W", ha="center", fontsize=8.5, color=TEAL)
+ax.text(5.0, 4.45, f"into the toaster: {h100['hp_Q_hot_w']} W at 150 °C", ha="center", fontsize=8.5, color=TOAST, weight="semibold")
+ax.text(5.0, 2.25, f"COP = Q_hot / W = 1.9 (simulated cycle)\nCarnot limit = T_hot / (T_hot - T_cold) = {D['h100']['carnot_cop']}",
+        ha="center", va="center", fontsize=8.2, color=INK)
+save(fig, "heatpump.svg")
+
 # ---------------------------------------------------------------------------
 # 3. electrical + relay life
 # ---------------------------------------------------------------------------
