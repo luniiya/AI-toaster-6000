@@ -12,12 +12,12 @@
 #let f(x, n: 1) = str(calc.round(float(x), digits: n))
 #let ls = $L^*$
 
-#set document(title: "TOASTER-400: an engineered AI toaster", author: "luniiya + Claude")
+#set document(title: "AI-TOASTER-6000: an engineered AI toaster", author: "luniiya + Claude")
 #set page(paper: "a4", margin: (x: 2.0cm, top: 2.1cm, bottom: 2.1cm),
   header: context {
     if counter(page).get().first() > 1 [
       #set text(8pt, fill: mute)
-      TOASTER-400 #h(1fr) design report v1.0, December 2026
+      AI-TOASTER-6000 #h(1fr) design report v1.0, December 2026
       #v(-4pt) #line(length: 100%, stroke: 0.4pt + rgb("#dddad4"))
     ]
   },
@@ -56,6 +56,7 @@
   #set par(justify: false)
   #text(weight: "semibold", fill: color)[#title] \ #body]
 #let kpi(big, small) = box(width: 100%, inset: 8pt, radius: 4pt, fill: soft)[
+  #set par(justify: false)
   #text(17pt, weight: "bold", fill: toast, font: "Inter Display")[#big] \ #text(8.5pt, fill: mute)[#small]]
 
 // labels on top of a render: anchors are fractions of the image, (0,0) top-left
@@ -78,7 +79,7 @@
   #pad(x: 2cm, top: 0.6cm)[
     #text(10pt, fill: toast, weight: "semibold", font: "Inter")[DESIGN REPORT · BUYING GUIDE · ASSEMBLY TUTORIAL]
     #v(0.1cm)
-    #text(40pt, weight: "bold", font: "Inter Display")[TOASTER-400]
+    #text(40pt, weight: "bold", font: "Inter Display")[AI-TOASTER-6000]
     #v(-0.35cm)
     #text(15pt, fill: mute, font: "Inter Display")[An engineered AI toaster that watches its bread, \ stops at exactly your shade, and has feelings about it.]
     #v(0.5cm)
@@ -89,7 +90,7 @@
       kpi[#f(d.h100.rate_ratio_190_vs_85, n: 0)×][slower browning at H100 die temperature than in a toaster],
     )
     #v(0.5cm)
-    #text(9pt, fill: mute)[v1.0 · December 2026 · Toulouse · code, Blender scene and simulation: #link("https://github.com/luniiya/AI-toaster-6000")[github.com/luniiya/AI-toaster-6000]]
+    #text(9pt, fill: mute)[v1.0 · December 2026 · Toulouse · code name TOASTER-400 (for its 400 IQ) · code, Blender scene and simulation: #link("https://github.com/luniiya/AI-toaster-6000")[github.com/luniiya/AI-toaster-6000]]
   ]
 ]
 
@@ -98,7 +99,7 @@
 // ============================================================================ 1
 = Summary
 
-TOASTER-400 is a kit around a store-bought *windowed pop-up toaster*. Two cameras look through the toaster's glass windows at both faces of the bread, a Raspberry Pi 5 turns what they see into a lightness number #ls (the food-science standard for browning), predicts when the toast will hit your target, and cuts the power at the right moment through a smart plug. Cutting power releases the toaster's latch magnet, so *the toast pops*: the AI stops the toast exactly the way the toaster's own timer would, just at a smarter time. Two RGB OLED eyes on a visor in front of the toaster show what it is doing and how it feels about it.
+AI-TOASTER-6000 (code name TOASTER-400, for its 400 IQ) is a kit around a store-bought *windowed pop-up toaster*. Two cameras look through the toaster's glass windows at both faces of the bread, a Raspberry Pi 5 turns what they see into a lightness number #ls (the food-science standard for browning), predicts when the toast will hit your target, and cuts the power at the right moment through a smart plug. Cutting power releases the toaster's latch magnet, so *the toast pops*: the AI stops the toast exactly the way the toaster's own timer would, just at a smarter time. Two RGB OLED eyes on a visor in front of the toaster show what it is doing and how it feels about it.
 
 #grid(columns: (1fr, 1fr, 1fr, 1fr), gutter: 7pt,
   note[Sees][2 × Camera Module 3 Wide through the windows. LED on/off frame differencing removes the orange quartz glow.],
@@ -155,7 +156,7 @@ Food science measures browning with the CIE #ls lightness coordinate (0 = black,
 
 $ (d L^*)/(d t) = -k(T_s) (L^* - L^*_infinity), quad k(T) = k_150 exp(-E_a/R (1/T - 1/(423 "K"))) $
 
-#ls also works as a health dial: when bread is toasted at 180 °C, browning (Δ#ls) correlates linearly with HMF and acrylamide (#link("https://research.wur.nl/en/publications/characterization-of-the-maillard-reaction-in-bread-crisps/")[Capuano et al.]), and the UK Food Standards Agency advises aiming for golden yellow or lighter when toasting (#link("https://www.gov.uk/government/publications/acrylamide/acrylamide")[FSA]). TOASTER-400's default target, #ls = #f(d.sim.target, n: 0), is that golden.
+#ls also works as a health dial: when bread is toasted at 180 °C, browning (Δ#ls) correlates linearly with HMF and acrylamide (#link("https://research.wur.nl/en/publications/characterization-of-the-maillard-reaction-in-bread-crisps/")[Capuano et al.]), and the UK Food Standards Agency advises aiming for golden yellow or lighter when toasting (#link("https://www.gov.uk/government/publications/acrylamide/acrylamide")[FSA]). The default target, #ls = #f(d.sim.target, n: 0), is that golden.
 
 == Energy: where 1450 W goes
 
@@ -229,7 +230,7 @@ The reference choice for France is the Magimix Vision: a French design with doub
   [*Certified smart plug*], [Shelly Plug S Gen3: 12 A, 2500 W resistive, power metering, overheating and over-power protection, local RPC API (#link("https://www.shelly.com/products/shelly-plug-s-gen3-1")[Shelly]). Cutting it pops the toast.], [*✓*],
 )
 
-The plug's `Switch.Set` call accepts `toggle_after`: the device flips the output back by itself after that many seconds (#link("https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Switch")[Shelly API]), and because that timer runs on the device, the switch also turns off when the controller or the Wi-Fi is down (#link("https://www.home-assistant.io/actions/shelly.command/")[Home Assistant docs]). TOASTER-400 sends every ON with `toggle_after = 5` and repeats it every second while it wants power: a hardware dead-man switch.
+The plug's `Switch.Set` call accepts `toggle_after`: the device flips the output back by itself after that many seconds (#link("https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Switch")[Shelly API]), and because that timer runs on the device, the switch also turns off when the controller or the Wi-Fi is down (#link("https://www.home-assistant.io/actions/shelly.command/")[Home Assistant docs]). The controller sends every ON with `toggle_after = 5` and repeats it every second while it wants power: a hardware dead-man switch.
 
 == Compute: what thinks?
 
@@ -322,7 +323,7 @@ Auto exposure and auto white balance are *off*: they would "correct away" exactl
 
 == Thermal design of the camera
 
-Camera Module 3 is rated 0 to 50 °C (#link("https://www.raspberrypi.com/documentation/accessories/camera-module-3.html")[Raspberry Pi docs]) and sits #d.thermal.gap_mm mm from a hot window. Built-in oven doors are allowed to run up to 65 K above room temperature (#link("https://support.aeg.co.uk/support-articles/article/oven-front-panel-door-gets-hot")[AEG]); a toaster window may be hotter, so the design is checked up to 160 °C. The camera board sees the window with a view factor of #d.thermal.F (parallel-rectangle formula, Appendix A) and is cooled by the air around it:
+Camera Module 3 is rated 0 to 50 °C (#link("https://www.raspberrypi.com/documentation/accessories/camera-module-3.html")[Raspberry Pi docs]) and sits #d.thermal.gap_mm mm from a hot window. AEG says the glass of its built-in ovens can run up to 65 K above room temperature (#link("https://support.aeg.co.uk/support-articles/article/oven-front-panel-door-gets-hot")[AEG]); a toaster window sits much closer to its elements and may be hotter, so the design is checked up to 160 °C and T3 measures yours. The camera board sees the window with a view factor of #d.thermal.F (parallel-rectangle formula, Appendix A) and is cooled by the air around it:
 
 $ P_"self" + alpha F sigma (T_g^4 - T_c^4) A_"face" = h A_"tot" (T_c - T_"air") $
 

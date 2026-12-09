@@ -1,10 +1,12 @@
-# AI-toaster-6000 · TOASTER-400
+# AI-toaster-6000
+
+*code name TOASTER-400, for its 400 IQ*
 
 A pop-up toaster that **watches its bread** and pops at exactly the shade you want, with RGB OLED eyes that show how it feels about it.
 
-![TOASTER-400](report/renders/hero.png)
+![AI-toaster-6000](report/renders/hero.png)
 
-📄 **[Design report (PDF)](report/TOASTER-400-report.pdf)**: physics, the H100 question, trade studies, vision, control, safety, buying guide (≈ 670 €), assembly tutorial, test plan.
+**[Design report (PDF)](report/AI-toaster-6000-report.pdf)**: physics, the H100 question, trade studies, vision, control, safety, buying guide (≈ 670 €), assembly tutorial, test plan.
 
 ## How it works
 
@@ -54,7 +56,7 @@ make test        # 41 tests
 make analysis    # calcs + simulation + figures
 make preview     # quick low-res renders (~1 min)
 make renders     # final renders (~20 min on 2 cores)
-make report      # report/TOASTER-400-report.pdf
+make report      # report/AI-toaster-6000-report.pdf
 ```
 
 ## Safety

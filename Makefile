@@ -18,7 +18,7 @@ preview:            # 35 % res, 8 spp, ~1 min
 	$(PY) blender/render.py --out /tmp/preview --tex report/renders --preview
 
 report:
-	$(PY) -c "import typst; typst.compile('report/report.typ', output='report/TOASTER-400-report.pdf', root='.')"
+	$(PY) -c "import typst; typst.compile('report/report.typ', output='report/AI-toaster-6000-report.pdf', root='.')"
 
 clean:
-	rm -rf /tmp/preview report/TOASTER-400-report.pdf
+	rm -rf /tmp/preview report/AI-toaster-6000-report.pdf
