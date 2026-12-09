@@ -1,0 +1,172 @@
+{
+ "energy": {
+  "m_slice_g": 30.0,
+  "cp": 2.7,
+  "dT": 70.0,
+  "E_sens_kJ": 5.7,
+  "E_evap_kJ": 6.8,
+  "E_crust_kJ": 0.3,
+  "E_slice_kJ": 12.8,
+  "E_two_kJ": 25.5,
+  "E_two_Wh": 7.1,
+  "toast_Wh": 61.0,
+  "efficiency_pct": 12.0
+ },
+ "h100": {
+  "tdp_sxm_w": 700,
+  "tdp_pcie_w": 350,
+  "t_maxop_c": 85,
+  "t_slow_c": 89,
+  "t_shut_c": 92,
+  "price_usd": 31000,
+  "maillard_c": 155,
+  "toast_surface_lo": 155,
+  "toast_surface_hi": 190,
+  "carnot_gpu": 0.181,
+  "carnot_elem": 0.75,
+  "hp_cop": 1.9,
+  "hp_Q_hot_w": 1478,
+  "hp_W_comp_w": 778,
+  "t_gold_80c_h": 7.0,
+  "t_gold_150c_min": 9.7,
+  "t_gold_190c_s": 115,
+  "t_gold_220c_s": 40,
+  "dL_1h_80c": 2.42,
+  "rate_ratio_190_vs_85": 152,
+  "kwh_5min": 0.058,
+  "eur_5min": 0.012,
+  "capex_per_toast_usd": 17
+ },
+ "elec": {
+  "P": 1450.0,
+  "V": 230.0,
+  "I": 6.3,
+  "Vhi": 253.0,
+  "P_hi": 1755,
+  "I_hi": 6.93,
+  "I_margin": 1.73,
+  "P_margin_pct": 70,
+  "plug_i": 12.0,
+  "plug_p": 2500.0,
+  "relay_cycles": 10000,
+  "per_toast": 2,
+  "toasts": 5000,
+  "years_2_per_day": 6.8,
+  "pwm_cycles_per_toast": 24,
+  "pwm_toasts": 417,
+  "pwm_months_2_per_day": 6.9,
+  "deadman_s": 5,
+  "heartbeat_s": 1
+ },
+ "optics": {
+  "d_bread_mm": 203,
+  "hfov": 102.0,
+  "vfov": 67.0,
+  "width_cov_mm": 501,
+  "bread_frac": 0.52,
+  "px_per_mm": 3.1,
+  "glare_outer_deg": 16.7,
+  "glare_inner_deg": 15.6,
+  "bread_top_deg": 7.9,
+  "bread_bot_deg": -21.5,
+  "glare_margin_deg": 7.8
+ },
+ "thermal": {
+  "gap_mm": 117,
+  "F": 0.504,
+  "ap_frac": 0.26,
+  "P_self": 0.25,
+  "T_amb": 30.0,
+  "bare_at_100": 47.5,
+  "shield_at_100": 43.1,
+  "fan_at_100": 33.3,
+  "fan_at_150": 33.9,
+  "bare_at_150": 55.7,
+  "max_glass_bare": 115,
+  "max_glass_fan": 160
+ },
+ "sim": {
+  "target": 62.0,
+  "timer_s": 154.0,
+  "tau_learned": 6.1,
+  "N": 300,
+  "nominal_cut_s": 151.5,
+  "nominal_final": 62.95,
+  "nominal_energy_Wh": 61.0,
+  "nominal_eur": 0.012,
+  "timer_nominal_final": 61.88,
+  "learn_first": 4.63,
+  "learn_last": 0.51,
+  "mc_timer": {
+   "mean": -6.75,
+   "sd": 6.53,
+   "p95": 17.57,
+   "within2": 19,
+   "burnt": 20
+  },
+  "mc_threshold": {
+   "mean": -1.81,
+   "sd": 0.39,
+   "p95": 2.48,
+   "within2": 90,
+   "burnt": 0
+  },
+  "mc_predictive": {
+   "mean": 0.7,
+   "sd": 0.53,
+   "p95": 1.53,
+   "within2": 100,
+   "burnt": 0
+  },
+  "b2b": {
+   "timer": [
+    61.9,
+    56.1,
+    51.3,
+    47.7,
+    45.1
+   ],
+   "threshold": [
+    60.8,
+    60.5,
+    60.0,
+    60.0,
+    59.4
+   ],
+   "predictive": [
+    63.0,
+    62.9,
+    61.7,
+    62.6,
+    62.2
+   ]
+  },
+  "b2b_start": {
+   "timer": [
+    21.0,
+    52.0,
+    75.0,
+    91.0,
+    103.0
+   ],
+   "threshold": [
+    21.0,
+    53.0,
+    74.0,
+    88.0,
+    99.0
+   ],
+   "predictive": [
+    21.0,
+    52.0,
+    72.0,
+    87.0,
+    97.0
+   ]
+  }
+ },
+ "deadman": {
+  "extra_s": 5,
+  "dL": 1.78
+ }
+}
