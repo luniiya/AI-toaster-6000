@@ -1,0 +1,5 @@
+# append to /boot/firmware/config.txt  (sudo nvim /boot/firmware/config.txt), then reboot
+dtparam=spi=on                  # SPI0: MAX31855 on CE0 (GPIO8)
+dtoverlay=spi1-2cs              # SPI1: OLED eyes, CE0 = GPIO18 (left), CE1 = GPIO17 (right)
+dtoverlay=w1-gpio,gpiopin=4     # DS18B20 next to the cameras
+camera_auto_detect=1            # two Camera Module 3 Wide on CAM/DISP 0 and 1

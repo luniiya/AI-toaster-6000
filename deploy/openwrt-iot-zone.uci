@@ -1,0 +1,21 @@
+# OpenWrt (fw4): put the Shelly in its own 'iot' zone (separate VLAN/SSID), then:
+# no internet for the plug, and only the Pi may talk to it, only on HTTP.
+uci set firewall.iot_wan_block=rule
+uci set firewall.iot_wan_block.name='shelly-no-internet'
+uci set firewall.iot_wan_block.src='iot'
+uci set firewall.iot_wan_block.src_ip='192.168.30.60'
+uci set firewall.iot_wan_block.dest='wan'
+uci set firewall.iot_wan_block.target='REJECT'
+
+uci set firewall.pi_to_shelly=rule
+uci set firewall.pi_to_shelly.name='toaster-pi-to-shelly'
+uci set firewall.pi_to_shelly.src='lan'
+uci set firewall.pi_to_shelly.src_ip='192.168.1.50'
+uci set firewall.pi_to_shelly.dest='iot'
+uci set firewall.pi_to_shelly.dest_ip='192.168.30.60'
+uci set firewall.pi_to_shelly.proto='tcp'
+uci set firewall.pi_to_shelly.dest_port='80'
+uci set firewall.pi_to_shelly.target='ACCEPT'
+uci commit firewall && service firewall restart
+# (if the Shelly sits on the same subnet as the Pi instead, the router never sees
+#  that traffic: then the plug's own password + disabled cloud are your only gates.)

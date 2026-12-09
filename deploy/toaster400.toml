@@ -1,0 +1,52 @@
+# /etc/toaster400/toaster400.toml  (edit with: sudo nvim /etc/toaster400/toaster400.toml)
+target_L = 62.0            # golden. Lower = darker. Set yours after the doneness ladder (test T9)
+tau_c_initial = 8.0        # s, carry-over guess; learned after every toast
+
+[levels]                   # the orange button cycles these
+light = 68.0
+medium = 62.0
+dark = 55.0
+
+[plug]
+host = "192.168.1.60"                      # the Shelly's fixed DHCP lease
+password_file = "/etc/toaster400/shelly.pass"
+deadman_s = 5.0                            # toggle_after on every ON command
+heartbeat_s = 1.0
+power_limit_w = 2000                       # the plug cuts by itself above this
+
+[thermocouple]
+spi_bus = 0
+spi_dev = 0                                # /dev/spidev0.0 (CE0, GPIO8)
+
+[cameras]
+front = 0                                  # CAM/DISP 0
+rear = 1                                   # CAM/DISP 1
+exposure_us = 6000                         # fixed: set in test T7 so the LED frame peaks ~200/255
+analogue_gain = 1.0
+colour_gains = [1.70, 1.60]                # fixed red/blue gains, from the reference chip (T8)
+lens_dioptres = 4.9                        # focus locked at 1 / 0.203 m
+led_gpio = 16                              # MOSFET gate for both LED bars
+
+[roi]                                      # boxes in the 1536x864 frame, drawn in calibration (T8)
+front_bread = [[250, 300, 700, 650], [836, 300, 1286, 650]]
+front_ref = [740, 760, 800, 812]
+rear_bread = [[250, 300, 700, 650], [836, 300, 1286, 650]]
+rear_ref = [740, 760, 800, 812]
+ref_albedo = [0.85, 0.85, 0.85]            # measured albedo of your chip, or 0.85 if unknown
+# front_empty_L / rear_empty_L are written by the calibration (empty slot)
+
+[oled]
+enabled = true
+spi_port = 1                               # SPI1: CE0 = GPIO18 left eye, CE1 = GPIO17 right eye
+dc_gpio = 24
+rst_left = 25
+rst_right = 23
+
+[buttons]
+level_gpio = 5                             # orange: light / medium / dark
+ack_gpio = 6                               # black: acknowledge an abort
+buzzer_gpio = 13
+
+[web]
+bind = "192.168.1.50"                      # the Pi's own LAN address, not 0.0.0.0
+port = 8400

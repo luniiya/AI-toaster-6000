@@ -1,0 +1,9 @@
+# venv created with --system-site-packages so the apt picamera2/libcamera are visible:
+#   sudo apt install python3-picamera2 python3-lgpio
+#   python3 -m venv --system-site-packages /opt/toaster400/venv
+numpy
+pillow
+requests
+spidev
+gpiozero
+luma.oled

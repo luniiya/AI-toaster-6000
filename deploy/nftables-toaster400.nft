@@ -1,0 +1,14 @@
+#!/usr/sbin/nft -f
+# /etc/nftables.d/toaster400.nft on the Pi. Default-deny inbound; single IPs only.
+# Replace the addresses with yours: 192.168.1.42 = your laptop, 192.168.1.43 = your phone.
+table inet toaster400 {
+  chain input {
+    type filter hook input priority 0; policy drop;
+    ct state established,related accept
+    iif "lo" accept
+    ip saddr 192.168.1.42 tcp dport 22 accept                   # ssh from the laptop only
+    ip saddr { 192.168.1.42, 192.168.1.43 } tcp dport 8400 accept   # web API
+    ip saddr 192.168.1.1 udp sport 67 udp dport 68 accept        # DHCP replies from the router
+    icmp type echo-request limit rate 5/second accept
+  }
+}

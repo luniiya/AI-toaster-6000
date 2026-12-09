@@ -1,0 +1,26 @@
+# /etc/systemd/system/toaster400.service
+[Unit]
+Description=TOASTER-400 vision toaster controller
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+# the loop pings WATCHDOG=1 at 10 Hz; if it hangs for 5 s systemd restarts it.
+# (the plug's own toggle_after timer has already switched the toaster off by then)
+WatchdogSec=5
+Restart=on-failure
+RestartSec=2
+User=toaster
+Group=toaster
+SupplementaryGroups=gpio spi video
+WorkingDirectory=/opt/toaster400
+ExecStart=/opt/toaster400/venv/bin/python -m toaster400.main --config /etc/toaster400/toaster400.toml
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/toaster400
+
+[Install]
+WantedBy=multi-user.target
