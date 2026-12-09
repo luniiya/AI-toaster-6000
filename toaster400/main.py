@@ -44,6 +44,24 @@ class Shared:
         self.lock = threading.Lock()
         self.status: dict = {}
         self.requests: list = []
+        self.face: tuple = ("sleepy", None)       # (emotion, Hud) for the face thread
+
+
+def run_face(face: FaceEngine, screen: HdmiFace, shared: Shared, t0: float, fps: float = 30.0) -> None:
+    """The face lives in its own thread at 30 fps, so a slow frame or a stuck
+    HDMI flip can never delay the control loop (plug heartbeat, stop decision).
+    It is decoration: if it fails, the toaster keeps toasting."""
+    period = 1.0 / fps
+    while True:
+        t = time.monotonic()
+        with shared.lock:
+            emo, hud = shared.face
+        try:
+            screen.show(face.frame(emo, t - t0, hud))
+        except Exception as e:
+            print(f"face: {e}", flush=True)
+            time.sleep(1.0)
+        time.sleep(max(0.0, period - (time.monotonic() - t)))
 
 
 def make_handler(shared: Shared):
@@ -122,6 +140,8 @@ def main() -> None:
     p_w = p_on = None
     prev_state = ctl.state
     t0 = time.monotonic()
+    if screen:
+        threading.Thread(target=run_face, args=(face, screen, shared, t0), daemon=True).start()
     while True:
         t = time.monotonic()
         with shared.lock:
@@ -164,13 +184,12 @@ def main() -> None:
             if ctl.state in (State.DONE, State.ABORT):
                 buzzer.beep(0.08, 0.08, n=3 if ctl.state is State.DONE else 10)
             prev_state = ctl.state
-        # eyes + status
+        # face (drawn by its own thread) + status
         secs_left = ctl.secs_left
         emo = face.emotion_for(ctl.state.value, t, secs_left, None, bool(present))
-        if screen:
-            screen.show(face.frame(emo, t - t0, Hud(ctl.state.value, ctl.last_L, ctl.target_L, secs_left,
-                                                    rd.tc_c, rgb, ctl.reason)))
+        hud = Hud(ctl.state.value, ctl.last_L, ctl.target_L, secs_left, rd.tc_c, rgb, ctl.reason)
         with shared.lock:
+            shared.face = (emo, hud)
             shared.status = {"state": ctl.state.value, "reason": ctl.reason, "L": ctl.last_L, "target": ctl.target_L,
                              "secs_left": secs_left, "tc_c": rd.tc_c, "plug_w": p_w, "tau_c": ctl.carry.tau_c,
                              "emotion": emo, "log": ctl.log[-20:]}

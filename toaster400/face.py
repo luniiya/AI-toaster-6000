@@ -291,28 +291,31 @@ class FaceEngine:
 
 
 class HdmiFace:
-    """Full-screen output on the HDMI AMOLED through pygame/KMS (no desktop needed)."""
+    """Full-screen output on the HDMI AMOLED through pygame/SDL on KMS (no desktop).
 
-    def __init__(self, rotate: int = 0, smooth: bool = True):
+    Only the small 960 x 432 frame is uploaded; the GPU scales it 2.5x to the
+    2400 x 1080 panel (pygame.SCALED). Nearest-neighbour on purpose: 2 logical
+    rows are exactly 5 panel rows, so the Cozmo interlace stays perfectly even.
+    `rotate` (90 / 270) for panels that enumerate in portrait."""
+
+    def __init__(self, rotate: int = 0):
         import os
         os.environ.setdefault("SDL_VIDEODRIVER", "kmsdrm")
+        os.environ.setdefault("SDL_RENDER_SCALE_QUALITY", "0")
         import pygame
         self.pg = pygame
         pygame.display.init()
+        self.rotate = rotate % 360
+        size = (H, W) if self.rotate in (90, 270) else (W, H)
+        self.screen = pygame.display.set_mode(size, pygame.FULLSCREEN | pygame.SCALED)
         pygame.mouse.set_visible(False)
-        self.screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
-        self.size = self.screen.get_size()
-        self.rotate = rotate
-        self.smooth = smooth
 
     def show(self, img: Image.Image) -> None:
-        pg = self.pg
-        surf = pg.image.frombytes(img.tobytes(), img.size, "RGB")
+        surf = self.pg.image.frombytes(img.tobytes(), img.size, "RGB")
         if self.rotate:
-            surf = pg.transform.rotate(surf, self.rotate)
-        fit = pg.transform.smoothscale if self.smooth else pg.transform.scale
-        self.screen.blit(fit(surf, self.size), (0, 0))
-        pg.display.flip()
+            surf = self.pg.transform.rotate(surf, self.rotate)
+        self.screen.blit(surf, (0, 0))
+        self.pg.display.flip()
 
     def off(self) -> None:
         self.screen.fill((0, 0, 0))
