@@ -35,12 +35,9 @@ rear_ref = [740, 760, 800, 812]
 ref_albedo = [0.85, 0.85, 0.85]            # measured albedo of your chip, or 0.85 if unknown
 # front_empty_L / rear_empty_L are written by the calibration (empty slot)
 
-[oled]
+[display]                                  # 6.67" AMOLED on micro-HDMI 0, 5 V from a Pi USB port
 enabled = true
-spi_port = 1                               # SPI1: CE0 = GPIO18 left eye, CE1 = GPIO17 right eye
-dc_gpio = 24
-rst_left = 25
-rst_right = 23
+rotate = 0                                 # 90 / 270 if your panel enumerates in portrait
 
 [buttons]
 level_gpio = 5                             # orange: light / medium / dark

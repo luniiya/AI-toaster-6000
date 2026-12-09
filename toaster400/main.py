@@ -23,7 +23,7 @@ import tomllib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from .controller import Controller, State, Tick
-from .face import FaceEngine, OledPair, status_line
+from .face import FaceEngine, HdmiFace, Hud
 from .max31855 import MAX31855
 from .shelly import ShellyPlug
 from .vision import BreadMeter, DualCapture
@@ -100,8 +100,7 @@ def main() -> None:
         meters.append(BreadMeter([tuple(b) for b in r[f"{side}_bread"]], tuple(r[f"{side}_ref"]),
                                  tuple(r["ref_albedo"]), empty_L=r.get(f"{side}_empty_L")))
     face = FaceEngine()
-    oled = OledPair(cfg["oled"]["spi_port"], cfg["oled"]["dc_gpio"], cfg["oled"]["rst_left"],
-                    cfg["oled"]["rst_right"]) if cfg["oled"]["enabled"] else None
+    screen = HdmiFace(cfg["display"].get("rotate", 0)) if cfg["display"]["enabled"] else None
     buzzer = Buzzer(cfg["buttons"]["buzzer_gpio"])
     shared = Shared()
     # orange button cycles the doneness (light / medium / dark), black button = acknowledge
@@ -168,11 +167,9 @@ def main() -> None:
         # eyes + status
         secs_left = ctl.secs_left
         emo = face.emotion_for(ctl.state.value, t, secs_left, None, bool(present))
-        prog = 0.0 if L is None else max(0.0, min(1.0, (76 - L) / (76 - ctl.target_L)))
-        if oled:
-            left, right = face.frame(emo, t - t0, status_line(ctl.state.value, ctl.last_L, ctl.target_L,
-                                                              secs_left, rd.tc_c, ctl.reason), rgb, prog)
-            oled.show(left, right)
+        if screen:
+            screen.show(face.frame(emo, t - t0, Hud(ctl.state.value, ctl.last_L, ctl.target_L, secs_left,
+                                                    rd.tc_c, rgb, ctl.reason)))
         with shared.lock:
             shared.status = {"state": ctl.state.value, "reason": ctl.reason, "L": ctl.last_L, "target": ctl.target_L,
                              "secs_left": secs_left, "tc_c": rd.tc_c, "plug_w": p_w, "tau_c": ctl.carry.tau_c,

@@ -6,4 +6,4 @@ pillow
 requests
 spidev
 gpiozero
-luma.oled
+pygame
