@@ -221,7 +221,7 @@ for gy, lab in ((glass_outer_y, "outer pane"), (glass_inner_y, None)):
 ax.add_patch(Rectangle((-6.5, bread_bot_z * mm), 13, 108, color=TOAST, alpha=0.9))
 ax.add_patch(Rectangle((-60, 70 + z_feet * mm - 20), 8, 8, color="#ff8a3d"))
 ax.add_patch(Rectangle((-60, 182 + z_feet * mm - 20), 8, 8, color="#ff8a3d"))
-ax.text(-44, 38, "quartz\nelements", fontsize=7.5, color="#c8641a", ha="left")
+ax.text(10, 196, "quartz\nelements", fontsize=7.5, color="#c8641a", ha="left")
 ax.text(-4, bread_bot_z * mm - 14, "bread", fontsize=8, ha="center", color=INK)
 ax.text(glass_outer_y * mm - 2, 15, "double-glazed\nwindow", fontsize=7.5, ha="center", color="#3a7a95")
 # visor

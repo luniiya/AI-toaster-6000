@@ -53,6 +53,7 @@
 
 #let note(title, body, color: teal) = block(fill: color.lighten(92%), stroke: (left: 2.5pt + color),
   inset: (x: 10pt, y: 8pt), radius: (right: 4pt), width: 100%)[
+  #set par(justify: false)
   #text(weight: "semibold", fill: color)[#title] \ #body]
 #let kpi(big, small) = box(width: 100%, inset: 8pt, radius: 4pt, fill: soft)[
   #text(17pt, weight: "bold", fill: toast, font: "Inter Display")[#big] \ #text(8.5pt, fill: mute)[#small]]
@@ -304,10 +305,10 @@ Power budget (5 V): Pi 5 under load ~8 W, two cameras ~0.5 W, two OLEDs ~0.4 W (
 
 == The visor
 
-The front camera sits in the middle of the visor, between the eyes, #d.optics.d_bread_mm mm from the bread plane. With the Wide lens (#d.optics.hfov ° × #d.optics.vfov ° field of view, #link("https://datasheets.raspberrypi.com/camera/sensor-assembly-product-brief.pdf")[Raspberry Pi]) it covers #d.optics.width_cov_mm mm horizontally, so both slices take #f(d.optics.bread_frac * 100, n: 0) % of the frame width: about #d.optics.px_per_mm pixels per millimetre at 1536 × 864, far more than a median needs.
+The front camera sits in the middle of the visor, between the eyes, #d.optics.d_bread_mm mm from the bread plane. With the Wide lens (#d.optics.hfov° × #d.optics.vfov° field of view, #link("https://datasheets.raspberrypi.com/camera/sensor-assembly-product-brief.pdf")[Raspberry Pi]) it covers #d.optics.width_cov_mm mm horizontally, so both slices take #f(d.optics.bread_frac * 100, n: 0) % of the frame width: about #d.optics.px_per_mm pixels per millimetre at 1536 × 864, far more than a median needs.
 
-#figure(image("figures/optics_section.svg", width: 96%),
-  caption: [Glare geometry. The window reflects a few percent per glass surface, so the LED bar would show up as a bright smear if its mirror image fell inside the bread region. Mounted on the visor's hood, its reflection appears at +#d.optics.glare_outer_deg ° while the bread spans #d.optics.bread_bot_deg ° to +#d.optics.bread_top_deg °: a #d.optics.glare_margin_deg ° margin. Never mount the LEDs below the camera.])
+#figure(image("figures/optics_section.svg", width: 84%),
+  caption: [Glare geometry. The window reflects a few percent per glass surface, so the LED bar would show up as a bright smear if its mirror image fell inside the bread region. Mounted on the visor's hood, its reflection appears at +#d.optics.glare_outer_deg° while the bread spans #d.optics.bread_bot_deg° to +#d.optics.bread_top_deg°: a #d.optics.glare_margin_deg° margin. Never mount the LEDs below the camera.])
 
 == Cancelling the glow: LED differencing
 
