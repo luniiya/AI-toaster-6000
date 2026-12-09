@@ -6,6 +6,10 @@ A pop-up toaster that **watches its bread** and pops at exactly the shade you wa
 
 ![AI-toaster-6000](report/renders/hero.png)
 
+![the face: sleepy, curious, focused while toasting, excited, happy, worried, alarm](docs/face_demo.gif)
+
+*The face, straight out of `toaster400/face.py` (`python3 analysis/face_demo.py`). On the panel the eyes are also interlaced like Cozmo's, against burn-in.*
+
 **[Design report (PDF)](report/AI-toaster-6000-report.pdf)**: physics, the H100 question, trade studies, vision, control, safety, buying guide (≈ 830 €), assembly tutorial, test plan.
 
 ## How it works
